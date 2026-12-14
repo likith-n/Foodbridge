@@ -5,7 +5,9 @@ export default function DonationCard({ donation, children }) {
 
   return (
     <article className="card">
-      <strong>{donation.item}</strong> · {donation.quantity}
+      <div>
+        <strong>{donation.item}</strong> · {donation.quantity}
+      </div>
       <div>{donation.address}</div>
       <div>Safe until {new Date(donation.expiresAt).toLocaleString()}</div>
       {donation.donor?.name && <div>From {donation.donor.name}</div>}

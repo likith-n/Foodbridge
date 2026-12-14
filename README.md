@@ -7,6 +7,7 @@ Restaurants, hostels and event halls often have good food left over. FoodBridge 
 - Donors post food with quantity, pickup address and a "safe until" time
 - Receivers see available food, most urgent first, then claim it and mark it picked up
 - Only one receiver can claim a donation, even if two click at once
+- Donors can cancel their own donation while it is still available
 - Expired food is hidden and cannot be claimed
 - Validation and clear error messages
 
@@ -20,7 +21,7 @@ React client  --/api (JSON + JWT)-->  Express API  -->  MongoDB
 server/  models/  middleware/ (auth, errors)  routes/  tests/
 client/  src/ (components and API helper)
 ```
-Status flow: `available -> claimed -> picked_up`
+Status flow: `available -> claimed -> picked_up`, or `available -> cancelled`
 
 | Method | Route | Who |
 |---|---|---|
@@ -60,20 +61,26 @@ npm test
 The first run downloads a temporary MongoDB, so it needs internet access.
 
 ## Screenshots
-_Add screenshots here: login, donor view, receiver view._
+![Login](screenshots/login.png)
+![Donor view](screenshots/donor.png)
+![Receiver view](screenshots/receiver.png)
 
 ## Known limitations
 - No maps, notifications or live updates (use Refresh)
 - Anyone can register as a receiver; NGOs are not verified
 - The login token is kept in localStorage
-- No rate limiting on login
+- No rate limiting on login or registration
+- Weak password rule (6 characters minimum)
+- Registration reveals whether an email is already registered
+- Any logged-in account can see pickup addresses before claiming
+- No security headers or pagination
 - No editing of donations (donors can cancel their own available donations)
 
 ## AI development experience
-_Describe the tools you actually used, including any help outside Code0._
+I used Claude to plan the project, write the first version and help review changes. I used Code0 for the tasks below.
 
 | Code0 task | How it helped | What I verified | Outcome |
 |---|---|---|---|
-| | | | |
-| | | | |
-| | | | |
+| Traced the claim flow from React to MongoDB | Explained how double claims, expiry, auth and ownership are handled | Compared it with the claim route; the double-claim test passes | Confirmed, no code change |
+| Added donor cancellation with tests | Planned and implemented the model, route, UI and tests | Had a wrong expected status code in the plan corrected (spotted with AI help), checked the diff, ran `npm test` (8/8 passed) and tried Cancel in the app | Merged |
+| Security review of the auth and donation routes | Listed findings by severity, using a security reviewer agent | Checked the top finding in `server/index.js` (with AI help): the example JWT secret passed the startup check | Fixed that one (with Claude); listed main gaps under known limitations |
