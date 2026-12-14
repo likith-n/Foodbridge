@@ -1,4 +1,4 @@
-const LABELS = { available: 'Available', claimed: 'Claimed', picked_up: 'Picked up' };
+const LABELS = { available: 'Available', claimed: 'Claimed', picked_up: 'Picked up', cancelled: 'Cancelled' };
 
 export default function DonationCard({ donation, children }) {
   const expired = donation.status === 'available' && new Date(donation.expiresAt) < new Date();

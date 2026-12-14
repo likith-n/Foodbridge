@@ -79,6 +79,9 @@ export default function Dashboard({ session, onLogout }) {
         {mine.length === 0 && <p>Nothing here yet.</p>}
         {mine.map((d) => (
           <DonationCard key={d._id} donation={d}>
+            {isDonor && d.status === 'available' && (
+              <button onClick={() => act(d._id, 'cancel')}>Cancel</button>
+            )}
             {!isDonor && d.status === 'claimed' && (
               <button onClick={() => act(d._id, 'pickup')}>Mark picked up</button>
             )}

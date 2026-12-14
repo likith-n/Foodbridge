@@ -53,4 +53,15 @@ router.patch('/:id/pickup', requireRole('receiver'), async (req, res) => {
   res.json(donation);
 });
 
+// A donor may cancel their own available donation.
+router.patch('/:id/cancel', requireRole('donor'), async (req, res) => {
+  const donation = await Donation.findOneAndUpdate(
+    { _id: req.params.id, donor: req.user.id, status: 'available' },
+    { status: 'cancelled' },
+    { new: true }
+  );
+  if (!donation) return res.status(409).json({ message: 'This food is no longer available or already claimed' });
+  res.json(donation);
+});
+
 module.exports = router;

@@ -64,3 +64,34 @@ test('duplicate email is rejected', async () => {
     .send({ name: 'x', role: 'donor', email: 'donor@test.com', password: 'secret123' });
   assert.strictEqual(res.status, 409);
 });
+
+test('owner can cancel own available donation', async () => {
+  const { body } = await postFood(donor);
+  const res = await request(app)
+    .patch(`/api/donations/${body._id}/cancel`)
+    .set(auth(donor));
+  assert.strictEqual(res.status, 200);
+  assert.strictEqual(res.body.status, 'cancelled');
+});
+
+test('another donor is rejected when cancelling and donation stays available', async () => {
+  const { body } = await postFood(donor);
+  const otherDonor = await register('otherdonor', 'donor');
+  const res = await request(app)
+    .patch(`/api/donations/${body._id}/cancel`)
+    .set(auth(otherDonor));
+  assert.strictEqual(res.status, 409);
+  const donation = await (require('mongoose')).model('Donation').findById(body._id);
+  assert.strictEqual(donation.status, 'available');
+});
+
+test('donor cannot cancel after a claim', async () => {
+  const { body } = await postFood(donor);
+  await request(app)
+    .patch(`/api/donations/${body._id}/claim`)
+    .set(auth(ngoA));
+  const res = await request(app)
+    .patch(`/api/donations/${body._id}/cancel`)
+    .set(auth(donor));
+  assert.strictEqual(res.status, 409);
+});

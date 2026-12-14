@@ -28,6 +28,7 @@ Status flow: `available -> claimed -> picked_up`
 | GET | /api/donations | logged in |
 | GET | /api/donations/mine | logged in |
 | POST | /api/donations | donor |
+| PATCH | /api/donations/:id/cancel | donor |
 | PATCH | /api/donations/:id/claim | receiver |
 | PATCH | /api/donations/:id/pickup | the receiver who claimed it |
 
@@ -66,7 +67,7 @@ _Add screenshots here: login, donor view, receiver view._
 - Anyone can register as a receiver; NGOs are not verified
 - The login token is kept in localStorage
 - No rate limiting on login
-- No editing or cancelling of donations
+- No editing of donations (donors can cancel their own available donations)
 
 ## AI development experience
 _Describe the tools you actually used, including any help outside Code0._

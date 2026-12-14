@@ -6,7 +6,7 @@ const donationSchema = new mongoose.Schema(
     quantity: { type: String, required: true, trim: true, maxlength: 50 },
     address: { type: String, required: true, trim: true, maxlength: 200 },
     expiresAt: { type: Date, required: true },
-    status: { type: String, enum: ['available', 'claimed', 'picked_up'], default: 'available' },
+    status: { type: String, enum: ['available', 'claimed', 'picked_up', 'cancelled'], default: 'available' },
     donor: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
     claimedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
   },
